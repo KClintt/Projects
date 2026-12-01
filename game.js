@@ -40,7 +40,7 @@ function begin() {
 }
 function go(next,nextAge=age) {
   chapter = next; age = nextAge; readingAge = age; selected = 0;
-  viewed = new Set(); notice = ''; pointerGoal = null; aim = {x:143,y:235}; render();
+  viewed = new Set(next === 'playback' ? [0] : []); notice = ''; pointerGoal = null; aim = {x:143,y:235}; render();
   (game.querySelector('h1,h2') || game).focus({preventScroll:true});
   window.scrollTo(0,0);
 }
@@ -61,12 +61,40 @@ function photo(p, caption, position, total) {
     </figure>`;
 }
 function film(list,active=-1) {
-  return `<div class="film" aria-label="Album photos">${list.map((p,i)=>`<button data-photo="${i}" class="${i===active?'on ':''}${viewed.has(i)&&chapter==='album'?'seen':''}" aria-label="Photo ${i+1}, ${p.name}${viewed.has(i)&&chapter==='album'?', viewed':''}" aria-pressed="${i===active}"><img alt="" src="${p.src}"></button>`).join('')}</div>`;
+  return `<div class="film" aria-label="Saved photos">${list.map((p,i)=>`<button data-photo="${i}" class="${i===active?'on ':''}${viewed.has(i)&&chapter==='playback'?'seen':''}" aria-label="Photo ${i+1}, ${p.name}${viewed.has(i)&&chapter==='playback'?', viewed':''}" aria-pressed="${i===active}"><img alt="" src="${p.src}"></button>`).join('')}</div>`;
 }
 function capturedMoments() {
   return new Set(photos.filter(p => p.id >= 0).map(p => p.id)).size;
 }
-function openAlbum() {go('album'); viewed.add(0); render(); document.querySelector('[data-photo="0"]').focus();}
+function openPlayback() {
+  const roomFrame = display;
+  go('playback');
+  if (reduced || preference.matches) return;
+
+  const cutscene = document.createElement('div');
+  cutscene.className = 'camera-cutscene';
+  cutscene.setAttribute('aria-hidden', 'true');
+  cutscene.innerHTML = `
+    <div class="camera-lift">
+      <div class="camera-turn">
+        <div class="camera-face camera-front"><span class="camera-lens"></span></div>
+        <div class="camera-face camera-back">
+          <div class="camera-lcd"><img src="${photos[0].src}" alt=""></div>
+          <span class="camera-dial">▶</span>
+        </div>
+      </div>
+      <span class="camera-hand camera-hand-left"></span>
+      <span class="camera-hand camera-hand-right"></span>
+    </div>`;
+  if (roomFrame) {
+    roomFrame.classList.add('cutscene-room');
+    cutscene.prepend(roomFrame);
+  }
+  game.append(cutscene);
+  cutscene.addEventListener('animationend', event => {
+    if (event.target === cutscene) cutscene.remove();
+  });
+}
 function render(focusId) {
   const filmScroll = focusId ? game.querySelector('.film')?.scrollTop : 0;
   document.body.dataset.age = age;
@@ -76,12 +104,16 @@ function render(focusId) {
     case 'title':
       game.innerHTML = `
         <section class="title-page">
-          ${scene()}
-          <h1 tabindex="-1">The Picture Never Changed</h1>
-          <p class="muted">${demo ? 'Short demo · About 1 minute' : 'A short game about looking back at family photos'}</p>
-          <div class="actions">
-            ${btn('start', demo ? 'Play demo' : 'Start game', 'primary')}
-            <a class="download" href="${demo ? './index.html' : './demo.html'}">${demo ? 'Full game' : 'Short demo'}</a>
+          <div class="title-viewfinder">${scene()}</div>
+          <div class="title-panel">
+            <div>
+              <h1 tabindex="-1">The Picture Never Changed</h1>
+              <p class="muted">${demo ? 'About 1 minute' : 'Take a few pictures. Come back to them years later.'}</p>
+            </div>
+            <div class="actions">
+              ${btn('start', demo ? 'Play demo' : 'Start game', 'primary')}
+              <a class="download" href="${demo ? './index.html' : './demo.html'}">${demo ? 'Full game' : 'Short demo'}</a>
+            </div>
           </div>
         </section>`;
       break;
@@ -119,12 +151,12 @@ function render(focusId) {
       game.innerHTML = `<section>${heading('Eight years pass','After the gathering')}<p class="quote">You never really thought about those pictures again.</p>${btn('teen','Continue','primary')}</section>`;
       break;
     case 'room':
-      game.innerHTML = `<div class="layout">${scene()}<section>${heading(age===17?'Chapter 2 · Age 17':'Chapter 3 · Age 25',age===17?'Wait, I remember this':'Things change')}<p class="quote">${age===17?'You meant to clear a shelf for your school books. The old album was pushed right up against the wall.':'Rain taps the glass. You’re unpacking another box when something slips out from between two towels.'}</p>${btn('open','Open the album','primary')}</section></div>`;
+      game.innerHTML = `<div class="layout">${scene()}<section>${heading(age===17?'Chapter 2 · Age 17':'Chapter 3 · Age 25',age===17?'Wait, I remember this':'Things change')}<p class="quote">${age===17?'You meant to clear a shelf for your school books. The old digital camera was pushed right up against the wall.':'Rain taps the glass. You’re unpacking another box when the old camera slips out from between two towels.'}</p>${btn('open','Pick up the camera','primary')}</section></div>`;
       break;
-    case 'album': {
+    case 'playback': {
       const p=photos[selected];
       const complete=viewed.size>=requiredPhotos;
-      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[readingAge],selected+1,photos.length)}<section>${heading('The album · Age '+age,p.name)}<div class="tabs" aria-label="Caption age">${[9,17,25].filter(y=>y<=age).map(y=>`<button data-age="${y}" class="${y===readingAge?'on':''}" aria-pressed="${y===readingAge}">Age ${y}</button>`).join('')}</div>${film(photos,selected)}<p class="muted" role="status">${complete?(age===17?'“I don’t remember when things started feeling different.”':'You leave the album open. A car goes by, then the room is quiet again.'):`Look through three photographs · ${viewed.size} of ${requiredPhotos}`}</p>${complete?btn('next-age',age===17?'Eight years later':'Sit with the first picture','primary'):''}</section></div>`;
+      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[readingAge],selected+1,photos.length)}<section>${heading('Camera playback · Age '+age,p.name)}<div class="tabs" aria-label="Caption age">${[9,17,25].filter(y=>y<=age).map(y=>`<button data-age="${y}" class="${y===readingAge?'on':''}" aria-pressed="${y===readingAge}">Age ${y}</button>`).join('')}</div>${film(photos,selected)}<p class="muted" role="status">${complete?(age===17?'“I don’t remember when things started feeling different.”':'You leave the camera screen on. A car goes by, then the room is quiet again.'):`Look through three photographs · ${viewed.size} of ${requiredPhotos}`}</p>${complete?btn('next-age',age===17?'Eight years later':'Sit with the first picture','primary'):''}</section></div>`;
       break;
     }
     case 'reflection':
@@ -132,7 +164,7 @@ function render(focusId) {
       break;
     case 'ending': {
       const all=[...photos,present],p=all[selected];
-      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[25],selected+1,all.length)}<section>${heading('The album · The present','The Picture Never Changed')}<p class="quote">Maybe we don’t always know what we’re capturing.</p>${film(all,selected)}<div class="actions"><a class="download" href="${p.src}" download="picture-${selected+1}.png">Save this photo</a>${btn('replay','Play again')}${demo?'<a class="download" href="./index.html">Play the full game</a>':''}</div><p class="muted strip">Made for a english project</p></section></div>`;
+      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[25],selected+1,all.length)}<section>${heading('Camera playback · The present','The Picture Never Changed')}<p class="quote">Maybe we don’t always know what we’re capturing.</p>${film(all,selected)}<div class="actions"><a class="download" href="${p.src}" download="picture-${selected+1}.png">Save this photo</a>${btn('replay','Play again')}${demo?'<a class="download" href="./index.html">Play the full game</a>':''}</div><p class="muted strip">Made for a english project</p></section></div>`;
       break;
     }
   }
@@ -234,7 +266,7 @@ game.addEventListener('click',e=>{
     case 'shoot':shoot();break;
     case 'leave':go(demo?'room':'interlude',17);break;
     case 'teen':go('room',17);break;
-    case 'open':openAlbum();break;
+    case 'open':openPlayback();break;
     case 'next-age':if(age===17)go('room',25);else go('reflection');break;
     case 'present':go('present');aimAt(430,225);break;
     case 'replay':restart.click();break;
@@ -242,7 +274,12 @@ game.addEventListener('click',e=>{
 });
 restart.onclick=()=>{reset.returnValue='cancel';reset.showModal();};
 reset.addEventListener('close',()=>{if(reset.returnValue==='restart')begin();});
-motion.onclick=()=>{reduced=!reduced;syncMotion();draw(performance.now(), true);};
+motion.onclick=()=>{
+  reduced=!reduced;
+  if (reduced) game.querySelector('.camera-cutscene')?.remove();
+  syncMotion();
+  draw(performance.now(), true);
+};
 function syncMotion(){motion.textContent=reduced?'Motion reduced':'Motion full';motion.setAttribute('aria-pressed',String(reduced));}
 preference.addEventListener('change',e=>{reduced=e.matches;syncMotion();draw(performance.now(), true);});
 sound.onclick=async()=>{
