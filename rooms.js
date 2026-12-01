@@ -97,12 +97,12 @@ function createRoomArt(context) {
   function dish(x,y,food) {
     oval(x,y,15,6,'#56353350');oval(x,y-2,14,5,'#f4dbc0');oval(x,y-3,8,3,food);
   }
-  function albumArt(x,y) {
-    shape('#241f2d',[x-2,y+8],[x+52,y+5],[x+63,y+19],[x+10,y+23]);
-    shape('#dfc6a0',[x,y+4],[x+51,y+1],[x+61,y+15],[x+10,y+20]);
-    shape('#92584c',[x-1,y],[x+50,y-3],[x+61,y+12],[x+9,y+16]);
-    shape('#dbad75',[x+18,y+3],[x+35,y+1],[x+39,y+7],[x+22,y+9]);
-    line('#6f413d',2,[x+4,y+1],[x+14,y+15]);
+  function cameraArt(x,y) {
+    paperPiece('#35494a', [x,y+3], [x+50,y], [x+60,y+9], [x+59,y+28], [x+4,y+29]);
+    shape('#142326', [x+6,y+8], [x+41,y+6], [x+41,y+23], [x+7,y+24]);
+    shape('#688183', [x+9,y+10], [x+38,y+8], [x+38,y+20], [x+9,y+21]);
+    oval(x+50,y+16,4,4,'#a5b9ab');
+    line('#afbcaf',1,[x+10,y+4],[x+24,y+3]);
   }
   function paperPiece(color, ...points) {
     shape('#33251b38', ...points.map(([x, y]) => [x + 2, y + 3]));
@@ -229,16 +229,16 @@ function createRoomArt(context) {
       for(const y of [316,323,330,337,344])line('#8c8d9b55',1,[357,y],[536,y]);
       if(unpacking){
         rect(290,267,108,64,'#886c61');paperPiece('#b2997d',[283,250],[371,248],[404,270],[289,272]);
-        rect(333,271,19,60,'#b99a7c');albumArt(299,247);
+        rect(333,271,19,60,'#b99a7c');cameraArt(299,247);
         rect(77,247,101,57,'#947561');rect(116,247,16,57,'#b29676');rect(75,244,108,7,'#ab8870');
       }else{
-        albumArt(300,179);rect(359,180,13,20,'#aa8a82');oval(365,180,7,2,'#dab8a0');
+        cameraArt(300,179);rect(359,180,13,20,'#aa8a82');oval(365,180,7,2,'#dab8a0');
       }
       chair(527,236,'#676276');
     }else{
       shape('#ffc69428',[65,165],[220,165],[407,399],[151,399]);
       rect(295,76,174,8,'#513a54');rect(295,133,174,8,'#513a54');
-      albumArt(367,112);
+      cameraArt(367,112);
       for(let i=0;i<6;i++)rect(306+i*10,109-(i%3)*4,8,24+(i%3)*4,['#d6aa83','#a76d7b','#787f8c'][i%3]);
       rect(298,70,13,6,'#ad7b72');plant(405,60,.74);
       rect(501,155,207,81,'#624758');rect(499,152,215,17,'#a68188');
