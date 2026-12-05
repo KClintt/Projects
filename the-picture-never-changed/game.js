@@ -41,7 +41,9 @@ function begin() {
 function go(next,nextAge=age) {
   chapter = next; age = nextAge; readingAge = age; selected = 0;
   viewed = new Set(next === 'playback' ? [0] : []); notice = ''; pointerGoal = null; aim = {x:143,y:235}; render();
-  (game.querySelector('h1,h2') || game).focus({preventScroll:true});
+  // Focus the viewfinder on entry so arrows and Space work before the first click.
+  const entryFocus = game.querySelector('.camera') || game.querySelector('h1,h2') || game;
+  entryFocus.focus({preventScroll:true});
   window.scrollTo(0,0);
 }
 function btn(id,label,css='') {return `<button id="${id}" class="${css}">${label}</button>`;}
@@ -146,7 +148,7 @@ function render(focusId) {
             ${here ? '' : `<div class="moments strip">
               ${moments.map((m,i) => `<button data-moment="${i}">${m.name}${photos.some(p => p.id === i) ? ' ✓' : ''}</button>`).join('')}
             </div>`}
-            <p class="muted strip camera-instructions">Mouse to aim and click. Touch to frame. Arrow keys to aim, Space to shoot.</p>
+            <p class="muted strip camera-instructions">Mouse to aim and click. Touch to frame. With the viewfinder focused, use arrow keys to aim and Space to shoot. Press Tab to move to the buttons.</p>
             ${here ? '' : film(photos)}
             <p id="notice" class="note" role="status">${notice}</p>
           </section>
