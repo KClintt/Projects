@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Mono:wght@700&display=swap');
+
 /* The interface is the camera body. Scene colors come from the canvas. */
 :root {
   color-scheme: dark;
@@ -384,3 +386,20 @@ body[data-chapter="title"] .brand { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .camera-cutscene { display: none; }
 }
+
+/* Pair 1: the same type system for menus, camera controls, and playback. */
+:root {
+  --display-font: "Space Mono", ui-monospace, monospace;
+  --camera-font: "IBM Plex Mono", ui-monospace, monospace;
+}
+body, .settings button, .quote, .photo figcaption,
+.playback-display figcaption, .playback-status, .playback .tabs button,
+.camera-heading .eyebrow, .eyebrow {
+  font-family: var(--camera-font);
+}
+.brand, h1, h2, .title-page h1, .playback h2 {
+  font-family: var(--display-font);
+  font-weight: 700;
+}
+blockquote.dialogue { margin: 14px 0; }
+blockquote.dialogue .quote { font-size: 1rem; }
