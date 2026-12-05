@@ -29,7 +29,7 @@ const moments = [
 ];
 const interpretations = [
   ['The memories attached to it','The picture is quiet. The room you remember still has sound.'],
-  ["The person I've become",'At nine, you saved a picture for Future Me. Now you know what it feels like to be that person.'],
+  ["The person I've become",'At nine, you saved a picture for Future You. Now you know what it feels like to be that person.'],
   ['The beauty was always there','Maybe the light was doing something that afternoon and nobody happened to look.']
 ];
 const opening = ['“Come on, everybody. One more picture!”','“Bruh, didn’t we just take one?”','“Just one more.”'];
@@ -138,7 +138,7 @@ function render(focusId) {
             </div>
             <div class="actions">
               ${btn('shoot','Take picture','primary')}
-              ${!here && capturedMoments() >= requiredPhotos ? btn('leave','Save for Future Me') : ''}
+              ${!here && capturedMoments() >= requiredPhotos ? btn('leave','Save for Future You') : ''}
             </div>
             <p class="muted strip camera-instructions">
               ${here ? 'There’s still a moment happening right now.' : `Family moments found: ${capturedMoments()} · ${requiredPhotos} needed. Photograph anything in the room.`}
@@ -154,7 +154,7 @@ function render(focusId) {
       break;
     }
     case 'interlude':
-      game.innerHTML = `<section>${heading('Eight years pass','After the gathering')}<p class="quote">You put the camera away. Future Me can look at these someday.</p>${btn('teen','Continue','primary')}</section>`;
+      game.innerHTML = `<section>${heading('Eight years pass','After the gathering')}<p class="quote">You put the camera away. Someday, you’ll be the person these pictures are for.</p>${btn('teen','Continue','primary')}</section>`;
       break;
     case 'room':
       game.innerHTML = `<div class="layout">${scene()}<section>${heading(age===17?'Chapter 2 · Age 17':'Chapter 3 · Age 25',age===17?'Wait, I remember this':'Things change')}<p class="quote">${age===17?'You meant to clear a shelf for your school books. The old digital camera was pushed right up against the wall.':'Rain taps the glass. You’re unpacking another box when the old camera slips out from between two towels.'}</p>${btn('open','Pick up the camera','primary')}</section></div>`;
@@ -162,7 +162,7 @@ function render(focusId) {
     case 'playback': {
       const p=photos[selected];
       const complete=viewed.size>=requiredPhotos;
-      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[readingAge],selected+1,photos.length)}<section>${heading('Camera playback · Age '+age,p.name)}<div class="tabs" aria-label="Caption age">${[9,17,25].filter(y=>y<=age).map(y=>`<button data-age="${y}" class="${y===readingAge?'on':''}" aria-pressed="${y===readingAge}">Age ${y}</button>`).join('')}</div>${film(photos,selected)}<p class="muted" role="status">${complete?(age===17?'“I don’t remember when things started feeling different.”':'You leave the camera screen on. A car goes by, then the room is quiet again.'):`Look through three photographs · ${viewed.size} of ${requiredPhotos}`}</p> ${complete && age === 17 ? sourceQuote('Beauty invariably surprises me even when I am looking at what I assume to be beautiful', 'Peter Schjeldahl', 'Notes on Beauty') : ''}${complete?btn('next-age',age===17?'Eight years later':'Sit with the first picture','primary'):''}</section></div>`;
+      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[readingAge],selected+1,photos.length)}<section>${heading('Camera playback · Age '+age,p.name)}<div class="tabs" aria-label="Caption age">${[9,17,25].filter(y=>y<=age).map(y=>`<button data-age="${y}" class="${y===readingAge?'on':''}" aria-pressed="${y===readingAge}">Age ${y}</button>`).join('')}</div>${film(photos,selected)}<p class="muted" role="status">${complete?(age===17?'“I don’t remember when things started feeling different.”':'You leave the camera screen on. A car goes by, then the room is quiet again.'):`Look through three photographs · ${viewed.size} of ${requiredPhotos}`}</p> ${complete ? sourceQuote(age === 17 ? 'Beauty invariably surprises me even when I am looking at what I assume to be beautiful' : 'The beautiful halts the flow, which recommences in a changed direction', 'Peter Schjeldahl', 'Notes on Beauty') : ''}${complete?btn('next-age',age===17?'Eight years later':'Sit with the first picture','primary'):''}</section></div>`;
       break;
     }
     case 'reflection':
@@ -170,7 +170,7 @@ function render(focusId) {
       break;
     case 'ending': {
       const all=[...photos,present],p=all[selected];
-      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[25],selected+1,all.length)}<section>${heading('Camera playback · The present','The Picture Never Changed')}<p class="quote">Maybe we don’t always know what we’re capturing.</p>${film(all,selected)}<div class="actions"><a class="download" href="${p.src}" download="picture-${selected+1}.png">Save this photo</a>${btn('replay','Play again')}${demo?'<a class="download" href="./index.html">Play the full game</a>':''}</div><p class="muted strip">Made for a english project</p></section></div>`;
+      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[25],selected+1,all.length)}<section>${heading('Camera playback · The present','The Picture Never Changed')}<p class="quote">Maybe we don’t always know what we’re capturing.</p>${sourceQuote('Art invented humanity.', 'J. F. Martel', 'A Sudden Explosive Event')}${film(all,selected)}<div class="actions"><a class="download" href="${p.src}" download="picture-${selected+1}.png">Save this photo</a>${btn('replay','Play again')}${demo?'<a class="download" href="./index.html">Play the full game</a>':''}</div><p class="muted strip">Made for a english project</p></section></div>`;
       break;
     }
   }
@@ -264,7 +264,7 @@ function shoot(fromCanvas=false) {
   const src=snapshot.toDataURL('image/png');
   shutter();
   if(here) {
-    present={name:'One more',src,captions:{25:'For Future Me. I wonder what this will mean to you.'}};
+    present={name:'One more',src,captions:{25:'For Future You. What will you notice that I missed?'}};
     go('ending');selected=photos.length;render('h2');return;
   }
   const m = moments[id] ?? extraPhoto(aim);
