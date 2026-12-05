@@ -21,15 +21,15 @@ let pointerGoal = null;
 let lastPaint = 0;
 let lastRoomPaint = -Infinity;
 const moments = [
-  {name:'Dinner table', x:143, y:235, captions:{9:'Why we always gotta take pictures?',17:'We used to do this a lot.',25:"I didn't know how much I'd miss this."}},
-  {name:'Funny face', x:356, y:275, captions:{9:"Bro can't ever be serious.",17:'They were always doing something.',25:'I wonder when we stopped acting like this.'}},
-  {name:'Kitchen laughter', x:579, y:121, captions:{9:'They always laughing at something.',17:'I remember that laugh.',25:'I wish I could hear everybody together again.'}},
-  {name:'Group picture', x:446, y:128, captions:{9:"This one isn't even good.",17:"This one's kinda funny.",25:'Funny how this one means more than the perfect ones.'}},
-  {name:'Empty chair', x:619, y:281, captions:{9:"It's literally just a chair.",17:'Somebody was probably late.',25:'I wonder why I even took this picture.'}}
+  {name:'Dinner table', x:143, y:235, captions:{9:'Why we always gotta take pictures?',17:'Something ordinary can still catch you by surprise. Look how close we all sat.',25:"I took this because they asked. What it means to me now goes beyond why I took it."}},
+  {name:'Funny face', x:356, y:275, captions:{9:"Bro can't ever be serious.",17:'That face still gets me.',25:'I thought I was saving the joke. Look how comfortable we were.'}},
+  {name:'Kitchen laughter', x:579, y:121, captions:{9:'They always laughing at something.',17:'I stopped right here. I could almost hear that laugh.',25:'I wanted a picture. Somehow it kept a little of the noise, too.'}},
+  {name:'Group picture', x:446, y:128, captions:{9:"This one isn't even good.",17:"I nearly deleted this. It looks more like us than the posed one.",25:'The blur used to bother me. Now it stops me mid-scroll, and I see the whole night differently.'}},
+  {name:'Empty chair', x:619, y:281, captions:{9:"It's literally just a chair.",17:'I skipped this one last time.',25:'I still don’t know why I took it. Today I noticed the light on the seat.'}}
 ];
 const interpretations = [
   ['The memories attached to it','The picture is quiet. The room you remember still has sound.'],
-  ["The person I've become",'At nine, you were already thinking about going outside. Today, you stayed with the picture.'],
+  ["The person I've become",'At nine, you saved a picture for Future Me. Now you know what it feels like to be that person.'],
   ['The beauty was always there','Maybe the light was doing something that afternoon and nobody happened to look.']
 ];
 const opening = ['“Come on, everybody. One more picture!”','“Bruh, didn’t we just take one?”','“Just one more.”'];
@@ -46,6 +46,12 @@ function go(next,nextAge=age) {
 }
 function btn(id,label,css='') {return `<button id="${id}" class="${css}">${label}</button>`;}
 function heading(label,title) {return `<div class="eyebrow">${label}</div><h2 tabindex="-1">${title}</h2>`;}
+function sourceQuote(words, author, title) {
+  return `<blockquote class="dialogue">
+    <p class="quote">“${words}”</p>
+    <p class="muted strip">${author}, <cite>${title}</cite></p>
+  </blockquote>`;
+}
 function scene(camera=false) {
   return `<div class="scene"><canvas width="720" height="400" class="${camera?'camera':''}" ${camera?'tabindex="0" aria-label="Camera viewfinder. Aim with arrow keys. Press Space to take a picture."':'role="img" aria-label="Illustrated room."'}></canvas></div>`;
 }
@@ -132,7 +138,7 @@ function render(focusId) {
             </div>
             <div class="actions">
               ${btn('shoot','Take picture','primary')}
-              ${!here && capturedMoments() >= requiredPhotos ? btn('leave','Go play outside') : ''}
+              ${!here && capturedMoments() >= requiredPhotos ? btn('leave','Save for Future Me') : ''}
             </div>
             <p class="muted strip camera-instructions">
               ${here ? 'There’s still a moment happening right now.' : `Family moments found: ${capturedMoments()} · ${requiredPhotos} needed. Photograph anything in the room.`}
@@ -148,7 +154,7 @@ function render(focusId) {
       break;
     }
     case 'interlude':
-      game.innerHTML = `<section>${heading('Eight years pass','After the gathering')}<p class="quote">You never really thought about those pictures again.</p>${btn('teen','Continue','primary')}</section>`;
+      game.innerHTML = `<section>${heading('Eight years pass','After the gathering')}<p class="quote">You put the camera away. Future Me can look at these someday.</p>${btn('teen','Continue','primary')}</section>`;
       break;
     case 'room':
       game.innerHTML = `<div class="layout">${scene()}<section>${heading(age===17?'Chapter 2 · Age 17':'Chapter 3 · Age 25',age===17?'Wait, I remember this':'Things change')}<p class="quote">${age===17?'You meant to clear a shelf for your school books. The old digital camera was pushed right up against the wall.':'Rain taps the glass. You’re unpacking another box when the old camera slips out from between two towels.'}</p>${btn('open','Pick up the camera','primary')}</section></div>`;
@@ -156,11 +162,11 @@ function render(focusId) {
     case 'playback': {
       const p=photos[selected];
       const complete=viewed.size>=requiredPhotos;
-      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[readingAge],selected+1,photos.length)}<section>${heading('Camera playback · Age '+age,p.name)}<div class="tabs" aria-label="Caption age">${[9,17,25].filter(y=>y<=age).map(y=>`<button data-age="${y}" class="${y===readingAge?'on':''}" aria-pressed="${y===readingAge}">Age ${y}</button>`).join('')}</div>${film(photos,selected)}<p class="muted" role="status">${complete?(age===17?'“I don’t remember when things started feeling different.”':'You leave the camera screen on. A car goes by, then the room is quiet again.'):`Look through three photographs · ${viewed.size} of ${requiredPhotos}`}</p>${complete?btn('next-age',age===17?'Eight years later':'Sit with the first picture','primary'):''}</section></div>`;
+      game.innerHTML = `<div class="layout playback">${photo(p,p.captions[readingAge],selected+1,photos.length)}<section>${heading('Camera playback · Age '+age,p.name)}<div class="tabs" aria-label="Caption age">${[9,17,25].filter(y=>y<=age).map(y=>`<button data-age="${y}" class="${y===readingAge?'on':''}" aria-pressed="${y===readingAge}">Age ${y}</button>`).join('')}</div>${film(photos,selected)}<p class="muted" role="status">${complete?(age===17?'“I don’t remember when things started feeling different.”':'You leave the camera screen on. A car goes by, then the room is quiet again.'):`Look through three photographs · ${viewed.size} of ${requiredPhotos}`}</p> ${complete && age === 17 ? sourceQuote('Beauty invariably surprises me even when I am looking at what I assume to be beautiful', 'Peter Schjeldahl', 'Notes on Beauty') : ''}${complete?btn('next-age',age===17?'Eight years later':'Sit with the first picture','primary'):''}</section></div>`;
       break;
     }
     case 'reflection':
-      game.innerHTML = `<div class="layout playback">${photo(photos[0],photos[0].captions[readingAge],1,photos.length)}<section>${heading('The first photograph','The picture never changed.')}<p class="quote">But you did.</p><div class="tabs" aria-label="Caption age">${[9,17,25].map(y=>`<button data-age="${y}" class="${y===readingAge?'on':''}" aria-pressed="${y===readingAge}">Age ${y}</button>`).join('')}</div><p>So where did the beauty come from?</p><div class="choices">${interpretations.map(([label],i)=>`<button data-choice="${i}" class="${i===choice?'on':''}" aria-pressed="${i===choice}">${label}</button>`).join('')}</div>${choice===null?'':`<p role="status" class="quote">${interpretations[choice][1]}</p>${btn('present','Pick up the camera','primary')}`}</section></div>`;
+      game.innerHTML = `<div class="layout playback">${photo(photos[0],photos[0].captions[readingAge],1,photos.length)}<section>${heading('The first photograph','The picture never changed.')}<p class="quote">But you did.</p><div class="tabs" aria-label="Caption age">${[9,17,25].map(y=>`<button data-age="${y}" class="${y===readingAge?'on':''}" aria-pressed="${y===readingAge}">Age ${y}</button>`).join('')}</div>${sourceQuote('Art is mysterious because its purpose is unknown', 'J. F. Martel', 'A Sudden Explosive Event')}<p>So where did the beauty come from?</p><div class="choices">${interpretations.map(([label],i)=>`<button data-choice="${i}" class="${i===choice?'on':''}" aria-pressed="${i===choice}">${label}</button>`).join('')}</div>${choice===null?'':`<p role="status" class="quote">${interpretations[choice][1]}</p>${btn('present','Pick up the camera','primary')}`}</section></div>`;
       break;
     case 'ending': {
       const all=[...photos,present],p=all[selected];
@@ -216,6 +222,37 @@ function bindCamera(canvas) {
     } else if(e.key===' '||e.key==='Enter') {e.preventDefault();if(!e.repeat)shoot(true);}
   });
 }
+// Use the center of an unlisted shot to choose what catches the narrator's eye.
+function extraPhoto({x, y}) {
+  if (x < 250 && y < 150) {
+    return {
+      name: 'By the window',
+      captions: {
+        9: 'I just wanted to see how the light would look.',
+        17: 'I was looking for faces. The light is what made me stop.',
+        25: 'I wanted to test the camera. Somehow this kept the time of day.'
+      }
+    };
+  }
+  if (y > 290) {
+    return {
+      name: 'Down low',
+      captions: {
+        9: 'Oops. I pointed it too low.',
+        17: 'Funny how I skipped this one until I noticed how low I used to stand.',
+        25: 'I meant to get the room. What I saved was how it looked from where I stood.'
+      }
+    };
+  }
+  return {
+    name: 'Around the room',
+    captions: {
+      9: 'I just wanted to see what it looked like.',
+      17: 'I nearly skipped this. Then I realized how much of the room I’d forgotten.',
+      25: 'I pointed the camera at nothing in particular. Now this is how I find my way back to the room.'
+    }
+  };
+}
 function shoot(fromCanvas=false) {
   const here=chapter==='present';
   const id=here?-1:subject();
@@ -227,13 +264,10 @@ function shoot(fromCanvas=false) {
   const src=snapshot.toDataURL('image/png');
   shutter();
   if(here) {
-    present={name:'One more',src,captions:{25:'I wonder what this will mean to me later.'}};
+    present={name:'One more',src,captions:{25:'For Future Me. I wonder what this will mean to you.'}};
     go('ending');selected=photos.length;render('h2');return;
   }
-  const m=moments[id] ?? {
-    name:'Around the room',
-    captions:{9:'I just wanted to see what it looked like.',17:'I forgot what that corner looked like.',25:'I don’t remember why I pointed the camera there.'}
-  };
+  const m = moments[id] ?? extraPhoto(aim);
   photos.push({id,name:m.name,captions:m.captions,src});
   notice=`“${m.captions[9]}”`;
   render(fromCanvas?'canvas':'#shoot');
