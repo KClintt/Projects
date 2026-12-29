@@ -4,6 +4,10 @@
 
 Bruce HQ is a personal project exploring how AI can support ongoing work across multiple projects, rather than treating every conversation as a fresh start.
 
+## Inspiration
+
+The idea for Bruce HQ came from JARVIS, the AI assistant in *Iron Man*. I was inspired by the way JARVIS could act as a single assistant across different tasks while keeping track of context. I wanted to explore a practical version of that idea with the technology available today: an assistant that helps organize ongoing work, keeps useful context, and supports decisions without taking control away from the user.
+
 ## Problem
 
 I use AI for school, software projects, and personal organization. As that work spreads across conversations and tools, it becomes harder to keep track of decisions, unfinished tasks, and the context needed to pick up where I left off.
