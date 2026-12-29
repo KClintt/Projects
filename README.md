@@ -2,6 +2,8 @@
 
 I'm a Computer Science student at Metropolitan State University of Denver pursuing a minor in Cybersecurity. I'm interested in building software and AI tools that solve real problems, and improving them through feedback, testing, and iteration.
 
+[View résumé (PDF)](./resume/Clinton_Kessey_Resume_Public.pdf)
+
 ## Featured projects
 
 | Project | Focus | Status | Explore |
